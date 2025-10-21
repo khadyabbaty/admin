@@ -1,0 +1,72 @@
+<div class="profil-page container mt-4">
+  <h2 class="title">Mon Profil</h2>
+
+  <div *ngIf="loading" class="loading">Chargement du profil…</div>
+
+  <div *ngIf="!loading && error" class="alert-modern">
+    {{ error }}
+  </div>
+
+  <ng-container *ngIf="!loading && user">
+    <!-- Affichage -->
+    <div class="profil-info" *ngIf="!editMode">
+      <img
+        *ngIf="user?.profil"
+        [src]="user!.profil"
+        alt="Photo de profil"
+        class="profil-photo"
+        width="120" height="120"
+        referrerpolicy="no-referrer"
+      />
+      <div class="details">
+        <p><strong>Nom d’utilisateur :</strong> {{ user!.username }}</p>
+        <p><strong>Email :</strong> {{ user!.email || '—' }}</p>
+        <p><strong>Téléphone :</strong> {{ user!.telephone || '—' }}</p>
+        <p><strong>Adresse :</strong> {{ user!.adresse || '—' }}</p>
+      </div>
+    </div>
+
+    <!-- Édition -->
+    <form *ngIf="editMode" (ngSubmit)="saveProfile()" class="edit-form" novalidate>
+      <div class="row">
+        <label>Email</label>
+        <input type="email" [(ngModel)]="form.email" name="email" placeholder="Email" />
+      </div>
+      <div class="row">
+        <label>Téléphone</label>
+        <input type="tel" [(ngModel)]="form.telephone" name="telephone" placeholder="Téléphone" />
+      </div>
+      <div class="row">
+        <label>Adresse</label>
+        <input type="text" [(ngModel)]="form.adresse" name="adresse" placeholder="Adresse" />
+      </div>
+      <div class="row">
+        <label>Photo (URL)</label>
+        <input type="url" [(ngModel)]="form.profil" name="profil" placeholder="https://…" />
+      </div>
+      <div class="row">
+    <label>Photo (fichier)</label>
+    <input type="file" accept="image/*" (change)="onPhotoSelected($event)" />
+    <div class="preview" *ngIf="photoPreview || form.profil || user.profil">
+      <img [src]="photoPreview || form.profil || user.profil" alt="Aperçu" />
+    </div>
+  </div>
+
+  <div class="btn-row">
+    <button class="btn save" type="submit" [disabled]="submitting">
+      {{ submitting ? 'Enregistrement…' : 'Enregistrer' }}
+    </button>
+    <button class="btn cancel" type="button" (click)="cancelEdit()" [disabled]="submitting">
+      Annuler
+    </button>
+  </div>
+</form>
+
+
+    <!-- Actions -->
+    <div class="btn-row" *ngIf="!editMode">
+      <button class="btn edit" type="button" (click)="startEdit()">Modifier</button>
+      <button class="btn danger" type="button" (click)="logout()">Se déconnecter</button>
+    </div>
+  </ng-container>
+</div>

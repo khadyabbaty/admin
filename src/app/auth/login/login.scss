@@ -1,0 +1,62 @@
+/* login.scss */
+.login-wrapper {
+  height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: linear-gradient(135deg, #6dd5ed, #2193b0); // dégradé bleu/vert
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.login-card {
+  background: rgba(255, 255, 255, 0.95); // blanc cassé légèrement transparent
+  padding: 40px 50px;
+  border-radius: 15px;
+  box-shadow: 0 15px 40px rgba(0,0,0,0.2);
+  width: 350px;
+  text-align: center;
+
+  h2 {
+    margin-bottom: 30px;
+    color: #333;
+    font-weight: 600;
+  }
+
+  input {
+    width: 100%;
+    padding: 12px 15px;
+    margin-bottom: 20px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    font-size: 14px;
+    color: #333;
+    transition: 0.3s;
+    &:focus {
+      border-color: #2193b0;
+      outline: none;
+      box-shadow: 0 0 8px rgba(33,147,176,0.3);
+    }
+  }
+
+  button {
+    width: 100%;
+    padding: 12px;
+    border: none;
+    border-radius: 8px;
+    background-color: #2193b0;
+    color: white;
+    font-size: 16px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: 0.3s;
+    &:hover {
+      background-color: #176b87;
+    }
+  }
+
+  .error {
+    margin-top: 10px;
+    color: #e74c3c;
+    font-size: 13px;
+  }
+}

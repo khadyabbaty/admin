@@ -1,0 +1,108 @@
+<div class="auth-container">
+  <div class="card">
+    <h1 class="title">Créer un compte</h1>
+    <p class="subtitle">Renseigne tes informations pour t’inscrire.</p>
+
+    <form [formGroup]="registerForm" (ngSubmit)="onSubmit()" novalidate class="form">
+
+      <div class="grid">
+        <!-- Username -->
+        <div class="field">
+          <label for="username">Nom d'utilisateur</label>
+          <input
+            id="username"
+            type="text"
+            placeholder="ex. jean.dupont"
+            formControlName="username"
+            [class.invalid]="f.username.touched && f.username.invalid"
+            aria-describedby="usernameHelp usernameError"
+            [attr.aria-invalid]="f.username.invalid" />
+          <small id="usernameHelp" class="hint">Entre 3 à 30 caractères.</small>
+          <div id="usernameError" class="error" *ngIf="f.username.touched && f.username.errors">
+            <span *ngIf="f.username.errors['required']">Le nom d'utilisateur est requis.</span>
+          </div>
+        </div>
+
+        <!-- Email -->
+        <div class="field">
+          <label for="email">Email</label>
+          <input
+            id="email"
+            type="email"
+            placeholder="ex. jean@exemple.com"
+            formControlName="email"
+            [class.invalid]="f.email.touched && f.email.invalid"
+            aria-describedby="emailError"
+            [attr.aria-invalid]="f.email.invalid" />
+          <div id="emailError" class="error" *ngIf="f.email.touched && f.email.errors">
+            <span *ngIf="f.email.errors['required']">L’email est requis.</span>
+            <span *ngIf="f.email.errors['email']">Format d’email invalide.</span>
+          </div>
+        </div>
+
+        <!-- Password -->
+        <div class="field">
+          <label for="password">Mot de passe</label>
+          <input
+            id="password"
+            type="password"
+            placeholder="Au moins 8 caractères"
+            formControlName="password"
+            [class.invalid]="f.password.touched && f.password.invalid"
+            aria-describedby="passwordError"
+            [attr.aria-invalid]="f.password.invalid" />
+          <div id="passwordError" class="error" *ngIf="f.password.touched && f.password.errors">
+            <span *ngIf="f.password.errors['required']">Le mot de passe est requis.</span>
+          </div>
+        </div>
+
+        <!-- Adresse -->
+        <div class="field">
+          <label for="adresse">Adresse</label>
+          <input
+            id="adresse"
+            type="text"
+            placeholder="Numéro et rue"
+            formControlName="adresse"
+            [class.invalid]="f.adresse.touched && f.adresse.invalid"
+            aria-describedby="adresseError"
+            [attr.aria-invalid]="f.adresse.invalid" />
+          <div id="adresseError" class="error" *ngIf="f.adresse.touched && f.adresse.errors">
+            <span *ngIf="f.adresse.errors['required']">L’adresse est requise.</span>
+          </div>
+        </div>
+
+        <!-- Téléphone -->
+        <div class="field">
+          <label for="telephone">Téléphone</label>
+          <input
+            id="telephone"
+            type="text"
+            placeholder="ex. +222 44 44 44 44"
+            formControlName="telephone"
+            [class.invalid]="f.telephone.touched && f.telephone.invalid"
+            aria-describedby="telephoneError"
+            [attr.aria-invalid]="f.telephone.invalid" />
+          <div id="telephoneError" class="error" *ngIf="f.telephone.touched && f.telephone.errors">
+            <span *ngIf="f.telephone.errors['required']">Le numéro de téléphone est requis.</span>
+          </div>
+        </div>
+      </div>
+
+      <button
+        type="submit"
+        class="btn"
+        [disabled]="registerForm.invalid || submitting">
+        <span class="btn-label" *ngIf="!submitting">S'inscrire</span>
+        <span class="spinner" aria-hidden="true" *ngIf="submitting"></span>
+        <span class="sr-only" *ngIf="submitting">Envoi en cours…</span>
+      </button>
+
+      <p class="terms">
+        En continuant, tu acceptes nos
+        <a href="#" rel="noopener">conditions d’utilisation</a>
+        et notre <a href="#" rel="noopener">politique de confidentialité</a>.
+      </p>
+    </form>
+  </div>
+</div>

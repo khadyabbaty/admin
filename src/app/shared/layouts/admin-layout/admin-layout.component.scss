@@ -1,0 +1,23 @@
+.d-flex {
+  height: 100vh; // toute la hauteur de la fenêtre
+  overflow: hidden; // éviter le scroll horizontal
+}
+
+.sidebar {
+  width: 250px;          // largeur fixe
+  height: 100vh;         // toute la hauteur
+  position: fixed;       // fixe sur la page
+  top: 0;
+  left: 0;
+  overflow-y: auto;      // scroll si le contenu sidebar dépasse
+}
+
+.flex-grow-1 {
+  margin-left: 10px;    // laisser de la place pour le sidebar
+  height: 100vh;
+  overflow-y: auto;      // scroll pour le contenu principal
+}
+
+.content {
+  padding-top: 1rem;     // espace sous le header
+}

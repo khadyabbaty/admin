@@ -1,0 +1,149 @@
+<div class="container mt-4">
+
+  <!-- Filtres -->
+  <div class="d-flex gap-2 mb-3 flex-wrap align-items-center">
+    <input
+      type="text"
+      placeholder="🔍 Rechercher (nom, organisation, créateur)..."
+      [(ngModel)]="searchTerm"
+      (input)="page = 1"
+      class="form-control form-control-sm"
+      style="min-width: 260px" />
+
+    <select
+      [(ngModel)]="filtreOrganisation"
+      (change)="page = 1"
+      class="form-select form-select-sm"
+      style="width: 220px;">
+      <option value="">Toutes les organisations</option>
+      <option *ngFor="let org of organisations" [value]="org">{{ org }}</option>
+    </select>
+
+    <select
+      [(ngModel)]="filtreCreateur"
+      (change)="page = 1"
+      class="form-select form-select-sm"
+      style="width: 220px;">
+      <option value="">Tous les créateurs</option>
+      <option *ngFor="let u of createurs" [value]="u">{{ u }}</option>
+    </select>
+
+    <select
+      [(ngModel)]="filtreStatut"
+      (change)="page = 1"
+      class="form-select form-select-sm"
+      style="width: 160px;">
+      <option value="">Tous statuts</option>
+      <option value="En cours">En cours</option>
+      <option value="Terminé">Terminé</option>
+      <option value="À venir">À venir</option>
+    </select>
+
+    <div class="ms-auto d-flex gap-2">
+      <button class="btn btn-sm btn-outline-secondary"
+              (click)="searchTerm=''; filtreOrganisation=''; filtreCreateur=''; filtreStatut=''; page=1">
+        Réinitialiser
+      </button>
+    </div>
+  </div>
+
+  <!-- États -->
+  <div *ngIf="loading" class="alert alert-info py-2">Chargement…</div>
+  <div *ngIf="error" class="alert alert-danger py-2">{{ error }}</div>
+
+  <!-- Tableau -->
+  <div class="table-responsive" *ngIf="!loading">
+    <table class="table table-bordered table-hover align-middle">
+      <thead class="table-dark">
+        <tr>
+          <th>Nom</th>
+          <th>Organisation</th>
+          <th>Créé par</th> <!-- 👈 NEW -->
+          <th>Statut</th>
+          <th>Date début</th>
+          <th *ngIf="hasFinancier">Objectif (MRU)</th>
+          <th *ngIf="hasFinancier">Collecte (MRU)</th>
+          <th style="width:120px">Actions</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        <tr *ngFor="let projet of projetsPage; trackBy: trackById">
+          <td>{{ projet.nom }}</td>
+          <td>{{ projet.organisation }}</td>
+          <td>{{ projet.createur || '—' }}</td> <!-- 👈 NEW -->
+
+          <td>
+            <span class="badge"
+                  [ngClass]="{
+                    'bg-success': projet.statut === 'Terminé',
+                    'bg-warning text-dark': projet.statut === 'En cours',
+                    'bg-secondary': projet.statut === 'À venir'
+                  }">
+              {{ projet.statut }}
+            </span>
+          </td>
+
+          <td>
+            {{ projet.dateDebut ? (projet.dateDebut | date:'dd/MM/yyyy') : 'N/A' }}
+          </td>
+
+          <td *ngIf="hasFinancier">
+            <ng-container *ngIf="projet.type === 'Financier'; else dash1">
+              {{ (projet.objectif ?? 0) | number:'1.0-0' }}
+            </ng-container>
+            <ng-template #dash1>—</ng-template>
+          </td>
+
+          <td *ngIf="hasFinancier">
+            <ng-container *ngIf="projet.type === 'Financier'; else dash2">
+              {{ (projet.collecte ?? 0) | number:'1.0-0' }}
+            </ng-container>
+            <ng-template #dash2>—</ng-template>
+          </td>
+
+          <td>
+            <div class="d-flex gap-2">
+              <a class="btn btn-sm btn-info" title="Détails"
+                 [routerLink]="['/detail-projet', projet.id]">
+                <i class="bi bi-eye"></i>
+              </a>
+              <button class="btn btn-sm btn-danger" title="Supprimer"
+                      (click)="supprimerProjet(projet.id)">
+                <i class="bi bi-trash"></i>
+              </button>
+            </div>
+          </td>
+        </tr>
+
+        <!-- État vide -->
+        <tr *ngIf="projetsPage.length === 0 && !loading">
+          <td [attr.colspan]="hasFinancier ? 8 : 6" class="text-center text-muted">
+            Aucun projet trouvé.
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Pagination -->
+<nav *ngIf="totalPages > 1" class="d-flex justify-content-center align-items-center mt-3">
+  <div class="d-flex align-items-center gap-2">
+    <button class="btn btn-outline-primary btn-sm"
+            (click)="precedent()" [disabled]="page === 1">
+      <i class="bi bi-chevron-left"></i> Précédent
+    </button>
+
+    <ul class="pagination pagination-sm mb-0 ms-2 me-2">
+      <li class="page-item" *ngFor="let p of pages" [class.active]="p === page">
+        <a class="page-link" href="javascript:void(0)" (click)="allerAPage(p)">{{ p }}</a>
+      </li>
+    </ul>
+
+    <button class="btn btn-outline-primary btn-sm"
+            (click)="suivant()" [disabled]="page === totalPages">
+      Suivant <i class="bi bi-chevron-right"></i>
+    </button>
+  </div>
+</nav>

@@ -1,0 +1,117 @@
+$ink: #0f172a;
+$muted: #64748b;
+$border: #e2e8f0;
+$shadow: 0 10px 24px rgba(15, 23, 42, .06);
+$primary: #4f46e5; // indigo
+$danger: #ef4444;  // rouge
+$bg: #ffffff;
+
+.profil-page {
+  max-width: 720px;
+  background: $bg;
+  border: 1px solid $border;
+  border-radius: 16px;
+  padding: 24px;
+  box-shadow: $shadow;
+  color: $ink;
+
+  .title {
+    text-align: center;
+    margin: 0 0 18px;
+    font-weight: 700;
+  }
+
+  .loading { color: $muted; }
+
+  .alert-modern {
+    margin: 12px 0 18px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    border: 1px solid rgba($danger, .25);
+    background: rgba($danger, .08);
+    color: #b91c1c;
+  }
+
+  .profil-info {
+    display: grid;
+    grid-template-columns: 120px 1fr;
+    gap: 20px;
+    align-items: center;
+    margin-bottom: 18px;
+
+    @media (max-width: 640px) {
+      grid-template-columns: 1fr;
+      text-align: center;
+    }
+  }
+
+  .profil-photo {
+    width: 120px; height: 120px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 4px solid #fff;
+    box-shadow: 0 8px 22px rgba(0,0,0,.12);
+  }
+
+  .details p { margin: .3rem 0; color: $muted;
+    strong { color: $ink; font-weight: 600; }
+  }
+
+  .edit-form {
+    display: grid;
+    gap: 12px;
+    .row {
+      display: grid; gap: 6px;
+      label { font-size: .9rem; color: $muted; }
+      input {
+        padding: .65rem .8rem;
+        border: 1px solid $border;
+        border-radius: 10px;
+        font-size: 1rem;
+        &:focus { outline: 2px solid rgba($primary, .25); }
+      }
+    }
+  }
+
+  .btn-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 10px;
+
+    @media (max-width: 480px) { grid-template-columns: 1fr; }
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: .85rem 1rem;
+    border-radius: 12px;
+    border: 0;
+    font-weight: 600;
+    cursor: pointer;
+    transition: filter .15s ease, transform .15s ease;
+
+    &.edit   { background: $primary; color: #fff;
+      &:hover { filter: brightness(1.05) } }
+    &.save   { background: $primary; color: #fff;
+      &:hover { filter: brightness(1.05) } }
+    &.cancel { background: #e5e7eb; color: #111827;
+      &:hover { filter: brightness(1.02) } }
+    &.danger { background: $danger; color: #fff;
+      &:hover { filter: brightness(1.05) } }
+
+    &:active { transform: translateY(0.5px); }
+    &:disabled { opacity: .6; cursor: not-allowed; }
+  }
+  .preview {
+  margin-top: 8px;
+  img {
+    width: 120px; height: 120px;
+    object-fit: cover; border-radius: 50%;
+    box-shadow: 0 6px 16px rgba(0,0,0,.12);
+  }
+}
+
+}

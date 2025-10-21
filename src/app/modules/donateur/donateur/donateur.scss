@@ -1,0 +1,57 @@
+.card {
+  border-radius: 0.75rem;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+  cursor: default;
+
+  &:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.14);
+  }
+
+  .card-title {
+    text-transform: uppercase;
+    font-size: 0.85rem;
+    letter-spacing: 0.6px;
+    opacity: 0.95;
+  }
+
+  h3 {
+    font-size: 1.8rem;
+    margin-top: 0.35rem;
+  }
+
+  .value-wrap {
+    position: relative;
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.5rem;
+  }
+
+  .plus-badge {
+    position: relative;
+    display: inline-block;
+    margin-left: 0.5rem;
+    padding: 0.15rem 0.45rem;
+    font-size: 0.85rem;
+    color: #0b0b0b;
+    background: rgba(255,255,255,0.9);
+    border-radius: 999px;
+    transform: translateY(0);
+    animation: floatUp 900ms ease forwards;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.12);
+  }
+}
+
+/* animation du badge +N : monte et disparait un peu */
+@keyframes floatUp {
+  0% { transform: translateY(0); opacity: 1; }
+  50% { transform: translateY(-12px); opacity: 0.95; }
+  100% { transform: translateY(-22px); opacity: 0; }
+}
+
+/* responsive tweak */
+@media (max-width: 767px) {
+  .card { min-height: 120px; }
+  .card .bi { font-size: 1.5rem; }
+}

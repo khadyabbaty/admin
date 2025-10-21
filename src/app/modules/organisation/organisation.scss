@@ -1,0 +1,251 @@
+// Styles pour le composant Organisation
+
+.container {
+  max-width: 1200px;
+}
+
+// Modal avec fond semi-transparent
+.modal-backdrop {
+  background-color: rgba(0, 0, 0, 0.6);
+  z-index: 1050;
+}
+
+.modal {
+  z-index: 1055;
+  
+  .modal-dialog {
+    animation: modalSlideIn 0.3s ease-out;
+  }
+}
+
+@keyframes modalSlideIn {
+  from {
+    transform: translate(0, -50px);
+    opacity: 0;
+  }
+  to {
+    transform: translate(0, 0);
+    opacity: 1;
+  }
+}
+
+// Cards avec effet hover
+.card {
+  transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+  border: 1px solid #e9ecef;
+  
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.12);
+  }
+  
+  .card-img-top {
+    border-bottom: 1px solid #e9ecef;
+  }
+}
+
+// Notification badge
+.position-relative {
+  .badge {
+    font-size: 0.7rem;
+    animation: pulse 2s infinite;
+  }
+}
+
+@keyframes pulse {
+  0% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.1);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+// Boutons avec icônes
+.btn {
+  display: inline-flex;
+  align-items: center;
+  transition: all 0.2s ease-in-out;
+  
+  i {
+    flex-shrink: 0;
+  }
+  
+  &:hover {
+    transform: translateY(-1px);
+  }
+}
+
+// Pagination
+.pagination {
+  .page-link {
+    color: #495057;
+    border: 1px solid #dee2e6;
+    transition: all 0.2s ease-in-out;
+    
+    &:hover {
+      background-color: #e9ecef;
+      border-color: #adb5bd;
+      color: #495057;
+    }
+    
+    &:focus {
+      box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+    }
+  }
+  
+  .page-item.active .page-link {
+    background-color: #007bff;
+    border-color: #007bff;
+  }
+  
+  .page-item.disabled .page-link {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
+
+// Formulaire dans le modal
+.modal-body {
+  .form-label {
+    font-weight: 600;
+    color: #495057;
+    margin-bottom: 0.5rem;
+  }
+  
+  .form-control {
+    border: 1px solid #ced4da;
+    transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+    
+    &:focus {
+      border-color: #80bdff;
+      box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+    }
+    
+    &.is-invalid {
+      border-color: #dc3545;
+      
+      &:focus {
+        border-color: #dc3545;
+        box-shadow: 0 0 0 0.2rem rgba(220, 53, 69, 0.25);
+      }
+    }
+  }
+  
+  .text-danger {
+    font-size: 0.875rem;
+    margin-top: 0.25rem;
+  }
+}
+
+// Prévisualisation du logo
+.img-thumbnail {
+  border: 2px solid #dee2e6;
+  border-radius: 0.5rem;
+  transition: border-color 0.2s ease-in-out;
+  
+  &:hover {
+    border-color: #adb5bd;
+  }
+}
+
+// Status badges
+.text-success {
+  color: #28a745 !important;
+}
+
+.text-danger {
+  color: #dc3545 !important;
+}
+
+// Loading spinner overlay
+.spinner-border {
+  width: 2rem;
+  height: 2rem;
+}
+
+// Responsive adjustments
+@media (max-width: 768px) {
+  .d-flex.flex-wrap {
+    flex-direction: column;
+    
+    .d-flex.align-items-center {
+      margin-bottom: 1rem;
+    }
+  }
+  
+  .modal-dialog {
+    margin: 1rem;
+  }
+  
+  .card .d-flex.gap-2 {
+    flex-direction: column;
+    
+    .btn {
+      width: 100% !important;
+    }
+  }
+}
+
+@media (max-width: 576px) {
+  .col-md-4 {
+    margin-bottom: 1rem;
+  }
+  
+  .modal-lg {
+    max-width: 95%;
+  }
+}
+
+// Custom scrollbar pour le modal si contenu long
+.modal-body {
+  max-height: 70vh;
+  overflow-y: auto;
+  
+  &::-webkit-scrollbar {
+    width: 6px;
+  }
+  
+  &::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 3px;
+  }
+  
+  &::-webkit-scrollbar-thumb {
+    background: #c1c1c1;
+    border-radius: 3px;
+    
+    &:hover {
+      background: #a8a8a8;
+    }
+  }
+}
+
+// Animation pour les notifications
+.card.mb-4 {
+  animation: slideDown 0.3s ease-out;
+}
+
+@keyframes slideDown {
+  from {
+    transform: translateY(-20px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+// Style pour les messages d'état vide
+.text-center.py-5 {
+  color: #6c757d;
+  
+  p {
+    font-size: 1.1rem;
+    margin-bottom: 0;
+  }
+}
