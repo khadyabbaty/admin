@@ -15,13 +15,7 @@ export const routes: Routes = [
       { path: '', loadComponent: () => import('./modules/dashboard/dashboard-home/dashboard-home').then(m => m.DashboardHomeComponent) },
       { path: 'organisations', loadComponent: () => import('./modules/organisation/organisation').then(m => m.OrganisationComponent) },
       { path: 'donateurs', loadComponent: () => import('./modules/donateur/donateur/donateur').then(m => m.DonateurComponent) },
-      {
-        path: 'projets',
-        children: [
-          { path: '', loadComponent: () => import('./modules/projets/liste-projets/liste-projets').then(m => m.ListeProjetsComponent) },
-          { path: 'detail-projet/:id', loadComponent: () => import('./modules/projets/detail-projet/detail-projet').then(m => m.DetailProjetComponent) },
-        ],
-      },
+      { path: 'projets', loadComponent: () => import('./modules/projets/projet/projet').then(m => m.ProjetComponent) },
       { path: 'profil', loadComponent: () => import('./modules/profil/profil').then(m => m.Profil) },
     ],
   },

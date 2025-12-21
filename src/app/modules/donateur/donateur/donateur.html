@@ -1,27 +1,180 @@
-<div class="container mt-4">
-  <div class="row g-3">
-
-    <div class="col-12 d-flex justify-content-end mb-2">
-      <button class="btn btn-outline-primary btn-sm" (click)="loadStats()" [disabled]="loading">
-        <span *ngIf="loading" class="spinner-border spinner-border-sm me-1"></span>
-        Actualiser
-      </button>
+<div class="container-fluid py-4">
+  <!-- En-tête avec bouton rafraîchir -->
+  <div class="row mb-4">
+    <div class="col-12">
+      <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+        <div>
+          <h2 class="mb-1 fw-bold">
+            <i class="bi bi-heart-fill text-danger me-2"></i>
+            Statistiques des Dons
+          </h2>
+          <p class="text-muted mb-0">Vue d'ensemble de tous les types de dons</p>
+        </div>
+        <button
+          class="btn btn-outline-primary d-flex align-items-center gap-2"
+          (click)="rafraichir()"
+          [disabled]="loading">
+          <i class="bi bi-arrow-clockwise" [class.spin]="loading"></i>
+          <span>Rafraîchir</span>
+        </button>
+      </div>
     </div>
+  </div>
 
-    <div class="col-md-3" *ngFor="let carte of cartes">
-      <div class="card text-white h-100 bg-{{ carte.color }}">
-        <div class="card-body d-flex flex-column justify-content-center align-items-center position-relative">
-          <i class="bi {{ carte.icon }} fs-2 mb-2"></i>
-          <h5 class="card-title mb-1">{{ carte.label }}</h5>
+  <!-- Cartes de statistiques -->
+  <div class="row g-4 mb-4">
+    <div class="col-12 col-sm-6 col-xl-3" *ngFor="let carte of cartes">
+      <div
+        class="card border-0 shadow-sm h-100 carte-don overflow-hidden"
+        [class]="'border-start border-' + carte.color + ' border-4'">
 
-          <div class="value-wrap d-flex align-items-baseline">
-            <h3 class="fw-bold mb-0">{{ donsAffichage[carte.type] }}</h3>
-            <span class="ms-2 badge bg-light text-dark" *ngIf="plusBadge[carte.type]">+{{ plusBadge[carte.type] }}</span>
+        <div class="card-body position-relative">
+          <!-- Icône de fond décorative -->
+          <div class="icon-background" [class]="'text-' + carte.color">
+            <i [class]="carte.icon"></i>
           </div>
 
+          <!-- Contenu de la carte -->
+          <div class="position-relative" style="z-index: 2;">
+            <!-- En-tête avec icône -->
+            <div class="d-flex align-items-center mb-3">
+              <div
+                class="icon-box rounded-circle d-flex align-items-center justify-content-center me-3"
+                [class]="'bg-' + carte.color + ' bg-opacity-10'">
+                <i [class]="carte.icon + ' fs-3 text-' + carte.color"></i>
+              </div>
+              <div>
+                <h6 class="text-muted mb-0 small text-uppercase fw-semibold">
+                  {{ carte.label }}
+                </h6>
+              </div>
+            </div>
+
+            <!-- Compteur animé -->
+            <div class="d-flex align-items-end justify-content-between">
+              <div>
+                <h2 class="mb-0 fw-bold display-5" [class]="'text-' + carte.color">
+                  {{ donsAffichage[carte.type] }}
+                </h2>
+                <small class="text-muted">don(s)</small>
+              </div>
+
+              <!-- Badge +N (temporaire) -->
+              <span
+                *ngIf="plusBadge[carte.type] !== null"
+                class="badge plus-badge fs-6"
+                [class]="'bg-' + carte.color">
+                +{{ plusBadge[carte.type] }}
+              </span>
+            </div>
+          </div>
+
+          <!-- Loader -->
+          <div
+            *ngIf="loading"
+            class="position-absolute top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center bg-white bg-opacity-75 rounded">
+            <div class="spinner-border text-primary spinner-border-sm"></div>
+          </div>
         </div>
       </div>
     </div>
+  </div>
 
+  <!-- Carte Total général -->
+  <div class="row">
+    <div class="col-12">
+      <div class="card border-0 shadow-sm carte-total">
+        <div class="card-body p-4">
+          <div class="row align-items-center">
+            <div class="col-md-6 mb-3 mb-md-0">
+              <div class="d-flex align-items-center gap-3">
+                <div class="icon-total rounded-circle bg-primary bg-opacity-10 d-flex align-items-center justify-content-center">
+                  <i class="bi bi-graph-up-arrow fs-2 text-primary"></i>
+                </div>
+                <div>
+                  <h5 class="mb-1 fw-bold">Total des dons</h5>
+                  <p class="text-muted mb-0">Tous types confondus</p>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="text-md-end">
+                <h1 class="mb-0 fw-bold text-primary display-4">
+                  {{ donsAffichage.financier + donsAffichage.nature + donsAffichage.parrainage + donsAffichage.evenementiel }}
+                </h1>
+                <small class="text-muted">contributions totales</small>
+              </div>
+            </div>
+          </div>
+
+          <!-- Barre de progression par type (optionnel) -->
+          <div class="mt-4" *ngIf="(donsAffichage.financier + donsAffichage.nature + donsAffichage.parrainage + donsAffichage.evenementiel) > 0">
+            <div class="d-flex gap-1" style="height: 8px; overflow: hidden; border-radius: 4px;">
+              <div
+                class="bg-primary"
+                [style.width.%]="(donsAffichage.financier / (donsAffichage.financier + donsAffichage.nature + donsAffichage.parrainage + donsAffichage.evenementiel)) * 100"
+                [title]="'Financier: ' + donsAffichage.financier">
+              </div>
+              <div
+                class="bg-success"
+                [style.width.%]="(donsAffichage.nature / (donsAffichage.financier + donsAffichage.nature + donsAffichage.parrainage + donsAffichage.evenementiel)) * 100"
+                [title]="'Nature: ' + donsAffichage.nature">
+              </div>
+              <div
+                class="bg-info"
+                [style.width.%]="(donsAffichage.parrainage / (donsAffichage.financier + donsAffichage.nature + donsAffichage.parrainage + donsAffichage.evenementiel)) * 100"
+                [title]="'Parrainage: ' + donsAffichage.parrainage">
+              </div>
+              <div
+                class="bg-warning"
+                [style.width.%]="(donsAffichage.evenementiel / (donsAffichage.financier + donsAffichage.nature + donsAffichage.parrainage + donsAffichage.evenementiel)) * 100"
+                [title]="'Événementiel: ' + donsAffichage.evenementiel">
+              </div>
+            </div>
+
+            <!-- Légende des pourcentages -->
+            <div class="row mt-3 text-center small">
+              <div class="col-3">
+                <div class="text-primary fw-bold">
+                  {{ ((donsAffichage.financier / (donsAffichage.financier + donsAffichage.nature + donsAffichage.parrainage + donsAffichage.evenementiel)) * 100).toFixed(1) }}%
+                </div>
+                <div class="text-muted">Financier</div>
+              </div>
+              <div class="col-3">
+                <div class="text-success fw-bold">
+                  {{ ((donsAffichage.nature / (donsAffichage.financier + donsAffichage.nature + donsAffichage.parrainage + donsAffichage.evenementiel)) * 100).toFixed(1) }}%
+                </div>
+                <div class="text-muted">Nature</div>
+              </div>
+              <div class="col-3">
+                <div class="text-info fw-bold">
+                  {{ ((donsAffichage.parrainage / (donsAffichage.financier + donsAffichage.nature + donsAffichage.parrainage + donsAffichage.evenementiel)) * 100).toFixed(1) }}%
+                </div>
+                <div class="text-muted">Parrainage</div>
+              </div>
+              <div class="col-3">
+                <div class="text-warning fw-bold">
+                  {{ ((donsAffichage.evenementiel / (donsAffichage.financier + donsAffichage.nature + donsAffichage.parrainage + donsAffichage.evenementiel)) * 100).toFixed(1) }}%
+                </div>
+                <div class="text-muted">Événementiel</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Message si aucun don -->
+  <div class="row mt-4" *ngIf="(donsAffichage.financier + donsAffichage.nature + donsAffichage.parrainage + donsAffichage.evenementiel) === 0 && !loading">
+    <div class="col-12">
+      <div class="alert alert-info d-flex align-items-center gap-3" role="alert">
+        <i class="bi bi-info-circle fs-3"></i>
+        <div>
+          <h5 class="alert-heading mb-1">Aucun don enregistré</h5>
+          <p class="mb-0">Il n'y a actuellement aucun don dans le système. Les statistiques apparaîtront dès qu'il y aura des contributions.</p>
+        </div>
+      </div>
+    </div>
   </div>
 </div>

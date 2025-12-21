@@ -2,6 +2,7 @@ import { Component, OnDestroy, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { DonService, DonStats, TypeDon } from '../../../services/don';
 
+
 interface DonCarte {
   label: string;
   color: string;   // nom de couleur bootstrap
@@ -18,14 +19,29 @@ interface DonCarte {
 })
 export class DonateurComponent implements OnInit, OnDestroy {
 
-  // valeurs "réelles"
-  dons: Record<TypeDon, number> = { financier: 0, nature: 0, parrainage: 0, evenementiel: 0 };
+  // Valeurs réelles
+  dons: Record<TypeDon, number> = {
+    financier: 0,
+    nature: 0,
+    parrainage: 0,
+    evenementiel: 0
+  };
 
-  // valeurs affichées (animées)
-  donsAffichage: Record<TypeDon, number> = { financier: 0, nature: 0, parrainage: 0, evenementiel: 0 };
+  // Valeurs affichées (animées)
+  donsAffichage: Record<TypeDon, number> = {
+    financier: 0,
+    nature: 0,
+    parrainage: 0,
+    evenementiel: 0
+  };
 
-  // badge +N temporaire
-  plusBadge: Record<TypeDon, number | null> = { financier: null, nature: null, parrainage: null, evenementiel: null };
+  // Badge +N temporaire
+  plusBadge: Record<TypeDon, number | null> = {
+    financier: null,
+    nature: null,
+    parrainage: null,
+    evenementiel: null
+  };
 
   loading = false;
   private rafIds: number[] = [];
@@ -40,43 +56,57 @@ export class DonateurComponent implements OnInit, OnDestroy {
   constructor(private donService: DonService) {}
 
   ngOnInit(): void {
-    // 1er chargement (anime depuis 0 vers la valeur réelle)
+    // Premier chargement (anime depuis 0 vers la valeur réelle)
+    console.log('🚀 Initialisation du composant Donateur');
     this.loadStats(false);
+
+    // Optionnel: Rafraîchir automatiquement toutes les 30 secondes
+    // setInterval(() => this.loadStats(true), 30000);
   }
 
   ngOnDestroy(): void {
+    // Nettoyer les animations en cours
     this.rafIds.forEach(id => cancelAnimationFrame(id));
   }
 
-  /** Récupère les stats back et anime les compteurs */
-  loadStats(incremental = true) {
+  /** Récupère les stats backend et anime les compteurs */
+  loadStats(incremental = true): void {
     this.loading = true;
-    this.donService.getStats().subscribe({
-      next: (stats: DonStats) => {
-        this.loading = false;
-        (Object.keys(stats) as TypeDon[]).forEach(k => {
-          const old = this.dons[k];
-          const next = stats[k];
-          const from = incremental ? (this.donsAffichage[k] ?? old) : 0;
-          const delta = next - old;
 
+    // Utiliser la version optimisée
+    this.donService.getStatsOptimized().subscribe({
+      next: (stats: DonStats) => {
+        console.log('📊 Stats reçues:', stats);
+        this.loading = false;
+
+        (Object.keys(stats) as TypeDon[]).forEach(type => {
+          const ancienneValeur = this.dons[type];
+          const nouvelleValeur = stats[type];
+          const valeurDepart = incremental ? (this.donsAffichage[type] ?? ancienneValeur) : 0;
+          const delta = nouvelleValeur - ancienneValeur;
+
+          // Afficher le badge +N si augmentation
           if (delta > 0) {
-            this.plusBadge[k] = delta;
-            setTimeout(() => (this.plusBadge[k] = null), 900);
+            this.plusBadge[type] = delta;
+            setTimeout(() => (this.plusBadge[type] = null), 900);
           }
 
-          this.dons[k] = next;
-          this.animateCount(k, from, next, incremental ? 600 : 800);
+          this.dons[type] = nouvelleValeur;
+          this.animateCount(type, valeurDepart, nouvelleValeur, incremental ? 600 : 800);
         });
       },
-      error: _ => { this.loading = false; }
+      error: (err) => {
+        console.error('❌ Erreur lors du chargement des stats:', err);
+        this.loading = false;
+      }
     });
   }
 
-  // anime de 'from' vers 'to' en 'duration' ms
-  animateCount(type: TypeDon, from: number, to: number, duration = 800) {
+  /** Anime le compteur de 'from' vers 'to' en 'duration' ms */
+  private animateCount(type: TypeDon, from: number, to: number, duration = 800): void {
     const start = performance.now();
     const diff = to - from;
+
     if (diff === 0) {
       this.donsAffichage[type] = to;
       return;
@@ -100,8 +130,8 @@ export class DonateurComponent implements OnInit, OnDestroy {
     this.rafIds.push(id);
   }
 
-  // si de nouveaux dons arrivent côté UI (ex: via websocket), tu peux appeler ceci
-  onNewDon(type: TypeDon, montant: number) {
+  /** Simule l'arrivée d'un nouveau don (pour tests ou WebSocket) */
+  onNewDon(type: TypeDon, montant: number): void {
     const ancien = this.dons[type] ?? 0;
     const nouveau = ancien + montant;
 
@@ -111,5 +141,10 @@ export class DonateurComponent implements OnInit, OnDestroy {
     const actuelAff = this.donsAffichage[type] ?? ancien;
     this.dons[type] = nouveau;
     this.animateCount(type, actuelAff, nouveau, 700);
+  }
+
+  /** Rafraîchit manuellement les stats */
+  rafraichir(): void {
+    this.loadStats(true);
   }
 }

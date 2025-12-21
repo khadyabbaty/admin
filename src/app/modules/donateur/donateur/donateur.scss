@@ -1,57 +1,359 @@
-.card {
-  border-radius: 0.75rem;
-  box-shadow: 0 4px 12px rgba(0,0,0,0.08);
-  transition: transform 0.18s ease, box-shadow 0.18s ease;
+// ============================================================
+// Variables
+// ============================================================
+$transition-speed: 0.3s;
+$card-hover-lift: -8px;
+$icon-size: 60px;
+$icon-size-sm: 50px;
+
+// ============================================================
+// Carte de don principale
+// ============================================================
+.carte-don {
+  transition: all $transition-speed ease;
   cursor: default;
+  position: relative;
+  background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
 
   &:hover {
-    transform: translateY(-6px);
-    box-shadow: 0 8px 24px rgba(0,0,0,0.14);
+    transform: translateY($card-hover-lift);
+    box-shadow: 0 1rem 3rem rgba(0, 0, 0, 0.175) !important;
+
+    .icon-box {
+      transform: scale(1.1) rotate(5deg);
+    }
+
+    .icon-background {
+      opacity: 0.08;
+      transform: scale(1.2) rotate(-10deg);
+    }
   }
 
-  .card-title {
-    text-transform: uppercase;
-    font-size: 0.85rem;
-    letter-spacing: 0.6px;
-    opacity: 0.95;
+  // Bordure gauche colorée
+  &.border-start {
+    border-left-width: 5px !important;
+  }
+}
+
+// ============================================================
+// Icône principale dans le cercle
+// ============================================================
+.icon-box {
+  width: $icon-size;
+  height: $icon-size;
+  transition: all $transition-speed ease;
+  flex-shrink: 0;
+
+  i {
+    transition: all $transition-speed ease;
+  }
+}
+
+// ============================================================
+// Icône de fond décorative
+// ============================================================
+.icon-background {
+  position: absolute;
+  top: -20px;
+  right: -20px;
+  font-size: 120px;
+  opacity: 0.03;
+  transition: all 0.5s ease;
+  pointer-events: none;
+  z-index: 1;
+}
+
+// ============================================================
+// Badge +N animé
+// ============================================================
+.plus-badge {
+  animation: slideInBounce 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55),
+             fadeOutUp 0.4s ease-in 0.5s forwards;
+  font-size: 0.875rem;
+  padding: 0.35rem 0.65rem;
+  font-weight: 600;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+  position: absolute;
+  right: 1rem;
+  top: 1rem;
+}
+
+@keyframes slideInBounce {
+  0% {
+    opacity: 0;
+    transform: translateY(-30px) scale(0.5);
+  }
+  50% {
+    transform: translateY(5px) scale(1.1);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes fadeOutUp {
+  0% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-20px);
+  }
+}
+
+// ============================================================
+// Animation du bouton rafraîchir
+// ============================================================
+.spin {
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+// ============================================================
+// Carte Total
+// ============================================================
+.carte-total {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  transition: all $transition-speed ease;
+
+  &:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 1.5rem 4rem rgba(102, 126, 234, 0.4) !important;
   }
 
-  h3 {
-    font-size: 1.8rem;
-    margin-top: 0.35rem;
+  .text-muted {
+    color: rgba(255, 255, 255, 0.8) !important;
   }
 
-  .value-wrap {
-    position: relative;
-    display: inline-flex;
-    align-items: baseline;
-    gap: 0.5rem;
+  .text-primary {
+    color: white !important;
+  }
+
+  .bg-primary {
+    background-color: rgba(255, 255, 255, 0.2) !important;
+  }
+}
+
+.icon-total {
+  width: 80px;
+  height: 80px;
+  background-color: rgba(255, 255, 255, 0.15) !important;
+
+  i {
+    color: white !important;
+  }
+}
+
+// ============================================================
+// Animations des compteurs
+// ============================================================
+.display-5,
+.display-4 {
+  font-weight: 700;
+  line-height: 1.2;
+  transition: all 0.3s ease;
+}
+
+// ============================================================
+// Barre de progression
+// ============================================================
+.bg-primary,
+.bg-success,
+.bg-info,
+.bg-warning {
+  transition: width 0.8s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+}
+
+// ============================================================
+// État de chargement
+// ============================================================
+.spinner-border-sm {
+  width: 1.5rem;
+  height: 1.5rem;
+  border-width: 0.2em;
+}
+
+// ============================================================
+// Responsive Design
+// ============================================================
+
+// Tablettes
+@media (max-width: 992px) {
+  .icon-box {
+    width: 55px;
+    height: 55px;
+
+    i {
+      font-size: 1.5rem !important;
+    }
+  }
+
+  .display-5 {
+    font-size: 2rem;
+  }
+
+  .display-4 {
+    font-size: 2.5rem;
+  }
+}
+
+// Mobile
+@media (max-width: 576px) {
+  .icon-box {
+    width: $icon-size-sm;
+    height: $icon-size-sm;
+
+    i {
+      font-size: 1.25rem !important;
+    }
+  }
+
+  .display-5 {
+    font-size: 1.75rem;
+  }
+
+  .display-4 {
+    font-size: 2rem;
+  }
+
+  .icon-background {
+    font-size: 80px;
+    top: -10px;
+    right: -10px;
+  }
+
+  .icon-total {
+    width: 60px;
+    height: 60px;
+
+    i {
+      font-size: 1.5rem !important;
+    }
   }
 
   .plus-badge {
-    position: relative;
-    display: inline-block;
-    margin-left: 0.5rem;
-    padding: 0.15rem 0.45rem;
-    font-size: 0.85rem;
-    color: #0b0b0b;
-    background: rgba(255,255,255,0.9);
-    border-radius: 999px;
-    transform: translateY(0);
-    animation: floatUp 900ms ease forwards;
-    box-shadow: 0 2px 6px rgba(0,0,0,0.12);
+    right: 0.5rem;
+    top: 0.5rem;
+    font-size: 0.75rem;
+    padding: 0.25rem 0.5rem;
+  }
+
+  // Responsive pour les pourcentages
+  .row.text-center.small {
+    font-size: 0.75rem;
+
+    .col-3 {
+      padding-left: 0.25rem;
+      padding-right: 0.25rem;
+    }
   }
 }
 
-/* animation du badge +N : monte et disparait un peu */
-@keyframes floatUp {
-  0% { transform: translateY(0); opacity: 1; }
-  50% { transform: translateY(-12px); opacity: 0.95; }
-  100% { transform: translateY(-22px); opacity: 0; }
+// ============================================================
+// Accessibilité et amélioration UX
+// ============================================================
+
+// Focus visible pour accessibilité
+button:focus-visible {
+  outline: 2px solid #0d6efd;
+  outline-offset: 2px;
 }
 
-/* responsive tweak */
-@media (max-width: 767px) {
-  .card { min-height: 120px; }
-  .card .bi { font-size: 1.5rem; }
+// Animation au chargement de la page
+.card {
+  animation: fadeInUp 0.6s ease-out;
+
+  @for $i from 1 through 4 {
+    &:nth-child(#{$i}) {
+      animation-delay: #{$i * 0.1}s;
+    }
+  }
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+// ============================================================
+// États spéciaux
+// ============================================================
+
+// Carte désactivée pendant le chargement
+.carte-don.loading {
+  pointer-events: none;
+  opacity: 0.7;
+}
+
+// Message d'information
+.alert {
+  animation: slideInDown 0.5s ease-out;
+  border-left: 4px solid #0dcaf0;
+
+  i {
+    flex-shrink: 0;
+  }
+}
+
+@keyframes slideInDown {
+  from {
+    opacity: 0;
+    transform: translateY(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+// ============================================================
+// Impression (optionnel)
+// ============================================================
+@media print {
+  .btn {
+    display: none;
+  }
+
+  .carte-don {
+    box-shadow: none !important;
+    break-inside: avoid;
+  }
+
+  .icon-background {
+    display: none;
+  }
+}
+
+// ============================================================
+// Mode sombre (optionnel, si vous utilisez Bootstrap 5.3+)
+// ============================================================
+@media (prefers-color-scheme: dark) {
+  .carte-don {
+    background: linear-gradient(135deg, #1a1d29 0%, #212529 100%);
+
+    &:hover {
+      box-shadow: 0 1rem 3rem rgba(255, 255, 255, 0.1) !important;
+    }
+  }
+
+  .icon-background {
+    opacity: 0.05;
+  }
 }

@@ -1,6 +1,8 @@
+// organisation-services.ts
+
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
-import { Observable, throwError } from 'rxjs';
+import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
 
 export interface Organisation {
@@ -11,47 +13,202 @@ export interface Organisation {
   telephone?: string;
   siteWeb?: string;
   email?: string;
-  statutVerifie: boolean;
-  logo?: string; // nom de fichier côté back
+  typeFichier?: string;
+  statutVerifie?: string;
+  valide?: boolean;
+  logo?: string;
+  createdAt?: string;
+  updatedAt?: string;
 }
 
 @Injectable({ providedIn: 'root' })
 export class OrganisationService {
   private readonly apiRoot = (environment.apiUrl || '').replace(/\/+$/, '');
-  private readonly apiUrl  = `${this.apiRoot}/api/organisations`;
+  private readonly apiUrl = `${this.apiRoot}/api/organisations`;
+  private readonly adminUrl = `${this.apiRoot}/api/admin/organisations`;
 
   constructor(private http: HttpClient) {}
 
-  /** Récupère un JWT depuis les clés courantes */
+  /**
+   * ✅ Récupère le token depuis localStorage (où il est sauvegardé après login)
+   */
   private getToken(): string | null {
-    const keys = ['access_token', 'token', 'jwt', 'id_token'];
-    for (const k of keys) {
-      const v = localStorage.getItem(k) || sessionStorage.getItem(k);
-      if (v) return v;
+    const token = localStorage.getItem('access_token');
+
+    if (!token) {
+      console.warn('⚠️ [OrganisationService] Aucun token trouvé - Connecte-toi d\'abord');
+      return null;
     }
-    return null;
+
+    console.log('🔐 [OrganisationService] Token trouvé');
+    return token;
   }
 
-  /** Options: Bearer obligatoire, cookies désactivés (100% JWT) */
- 
+  /**
+   * ✅ Crée les headers avec le token Bearer
+   */
+  private getHeaders(): HttpHeaders {
+    const token = this.getToken();
 
+    if (!token) {
+      return new HttpHeaders({
+        'Content-Type': 'application/json'
+      });
+    }
+
+    // Si le token commence déjà par 'Bearer ', on le garde tel quel
+    const bearerToken = token.startsWith('Bearer ') ? token : `Bearer ${token}`;
+
+    console.log('🔐 [OrganisationService] Token envoyé:', bearerToken.substring(0, 20) + '...');
+
+    return new HttpHeaders({
+      'Authorization': bearerToken,
+      'Content-Type': 'application/json'
+    });
+  }
+
+  /**
+   * ✅ Options HTTP avec les headers
+   */
+  private getHttpOptions() {
+    return {
+      headers: this.getHeaders(),
+      withCredentials: false
+    };
+  }
+
+  // ========================================
+  // 📋 CRUD DE BASE
+  // ========================================
+
+  /**
+   * ✅ GET - Récupérer toutes les organisations
+   */
   getAll(): Observable<Organisation[]> {
-    return this.http.get<Organisation[]>(this.apiUrl, this.authOpts());
+    console.log('📥 [OrganisationService] GET all organisations');
+    return this.http.get<Organisation[]>(this.apiUrl, this.getHttpOptions());
   }
 
+  /**
+   * ✅ GET - Récupérer une organisation par ID
+   */
+  getById(id: string | number): Observable<Organisation> {
+    console.log('🔍 [OrganisationService] GET organisation:', id);
+    return this.http.get<Organisation>(`${this.apiUrl}/${String(id)}`, this.getHttpOptions());
+  }
+
+  /**
+   * ✅ POST - Créer une nouvelle organisation
+   */
   create(org: Organisation, logoFile?: File): Observable<Organisation> {
     const formData = this.buildFormData(org, logoFile);
-    return this.http.post<Organisation>(this.apiUrl, formData, this.authOpts());
+    const token = this.getToken();
+    const bearerToken = token?.startsWith('Bearer ') ? token : `Bearer ${token}`;
+
+    const headers = new HttpHeaders({
+      'Authorization': bearerToken || ''
+    });
+
+    console.log('➕ [OrganisationService] POST create organisation:', org.nom);
+    return this.http.post<Organisation>(this.apiUrl, formData, {
+      headers,
+      withCredentials: false
+    });
   }
 
+  /**
+   * ✅ PUT - Mettre à jour une organisation
+   */
   update(id: string | number, org: Organisation, logoFile?: File): Observable<Organisation> {
     const formData = this.buildFormData(org, logoFile);
-    return this.http.put<Organisation>(`${this.apiUrl}/${String(id)}`, formData, this.authOpts());
+    const token = this.getToken();
+    const bearerToken = token?.startsWith('Bearer ') ? token : `Bearer ${token}`;
+
+    const headers = new HttpHeaders({
+      'Authorization': bearerToken || ''
+    });
+
+    console.log('✏️ [OrganisationService] PUT update organisation:', id);
+    return this.http.put<Organisation>(`${this.apiUrl}/${String(id)}`, formData, {
+      headers,
+      withCredentials: false
+    });
   }
 
+  /**
+   * ✅ DELETE - Supprimer une organisation
+   */
   delete(id: string | number): Observable<void> {
-    return this.http.delete<void>(`${this.apiUrl}/${String(id)}`, this.authOpts());
+    console.log('🗑️ [OrganisationService] DELETE organisation:', id);
+    return this.http.delete<void>(`${this.apiUrl}/${String(id)}`, this.getHttpOptions());
   }
+
+  // ========================================
+  // ✅ ACTIONS ADMIN
+  // ========================================
+
+  /**
+   * ✅ POST - Valider une organisation
+   */
+  validateOrganisation(id: string | number, reason?: string): Observable<Organisation> {
+    console.log('✅ [OrganisationService] VALIDATE organisation:', id);
+    return this.http.post<Organisation>(
+      `${this.adminUrl}/${String(id)}/validate`,
+      reason || '',
+      this.getHttpOptions()
+    );
+  }
+
+  /**
+   * ✅ POST - Rejeter une organisation
+   */
+  rejectOrganisation(id: string | number, reason: string): Observable<Organisation> {
+    console.log('❌ [OrganisationService] REJECT organisation:', id);
+    return this.http.post<Organisation>(
+      `${this.adminUrl}/${String(id)}/reject`,
+      reason,
+      this.getHttpOptions()
+    );
+  }
+
+  /**
+   * ✅ POST - Suspendre une organisation
+   */
+  suspendOrganisation(id: string | number, reason: string): Observable<Organisation> {
+    console.log('🚫 [OrganisationService] SUSPEND organisation:', id);
+    return this.http.post<Organisation>(
+      `${this.adminUrl}/${String(id)}/suspend`,
+      reason,
+      this.getHttpOptions()
+    );
+  }
+
+  /**
+   * ✅ POST - Réactiver une organisation
+   */
+  reactivateOrganisation(id: string | number): Observable<Organisation> {
+    console.log('🔄 [OrganisationService] REACTIVATE organisation:', id);
+    return this.http.post<Organisation>(
+      `${this.adminUrl}/${String(id)}/reactivate`,
+      '',
+      this.getHttpOptions()
+    );
+  }
+
+  /**
+   * ✅ GET - Organisations en attente
+   */
+  getPendingOrganisations(): Observable<Organisation[]> {
+    console.log('⏳ [OrganisationService] GET pending organisations');
+    return this.http.get<Organisation[]>(
+      `${this.adminUrl}/pending`,
+      this.getHttpOptions()
+    );
+  }
+
+  // ========================================
+  // HELPER - FormData
+  // ========================================
 
   private buildFormData(org: Organisation, logoFile?: File): FormData {
     const fd = new FormData();
@@ -59,20 +216,10 @@ export class OrganisationService {
     fd.append('description', org.description ?? '');
     fd.append('localisation', org.localisation ?? '');
     if (org.telephone != null) fd.append('telephone', org.telephone);
-    if (org.siteWeb  != null)  fd.append('siteWeb',  org.siteWeb);
-    if (org.email    != null)  fd.append('email',    org.email);
-    // attendu en string côté Spring
-    fd.append('statutVerifie', org.statutVerifie ? 'true' : 'false');
+    if (org.siteWeb != null) fd.append('siteWeb', org.siteWeb);
+    if (org.email != null) fd.append('email', org.email);
+    if (org.typeFichier != null) fd.append('typeFichier', org.typeFichier);
     if (logoFile) fd.append('logo', logoFile);
     return fd;
   }
-  private authOpts() {
-  const token = this.getToken();
-  if (!token) throw new Error('[OrganisationService] Aucun token trouvé (connecte-toi).');
-  const value = token.startsWith('Bearer ') ? token : `Bearer ${token}`;
-  const headers = new HttpHeaders({ Authorization: value });
-  return { withCredentials: false, headers };
-}
-
-
 }
